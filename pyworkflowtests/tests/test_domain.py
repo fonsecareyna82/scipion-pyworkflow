@@ -42,3 +42,30 @@ def test_viewers():
 
 def test_wizards():
     pass
+
+
+def test_reloadingAPluginNeverLoopsForEver(tmp_path, monkeypatch):
+    """ A plugin reinstalled while imported: a module that cannot be reloaded any more (its file is gone) is
+    dropped from sys.modules instead of being tried for ever; the others are reloaded. """
+    import importlib
+    import sys
+
+    from pyworkflow.plugin import Domain as BaseDomain
+
+    package = tmp_path / "fakeplugin"
+    package.mkdir()
+    (package / "__init__.py").write_text("")
+    (package / "good.py").write_text("VALUE = 1\n")
+    (package / "gone.py").write_text("VALUE = 1\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    good = importlib.import_module("fakeplugin.good")
+    gone = importlib.import_module("fakeplugin.gone")
+    (package / "good.py").write_text("VALUE = 2\n")
+    (package / "gone.py").unlink()
+    try:
+        assert BaseDomain._reloadModules([gone, good]) == ["fakeplugin.gone"]
+        assert good.VALUE == 2
+        assert "fakeplugin.gone" not in sys.modules
+    finally:
+        for name in ("fakeplugin", "fakeplugin.good", "fakeplugin.gone"):
+            sys.modules.pop(name, None)

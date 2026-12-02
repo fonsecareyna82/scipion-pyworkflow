@@ -197,16 +197,31 @@ class Domain:
                                 get_recursive_modules(module_child)
 
             get_recursive_modules(plugin)
-            # reload all plugin modules
+            cls._reloadModules(module_visit)
 
-            while module_visit:
-                for module in module_visit:
-                    try:
-                        importlib.reload(module)
-                        module_visit.remove(module)
-                        break
-                    except Exception as ex:
-                        pass
+    @staticmethod
+    def _reloadModules(modules):
+        """ Reload the modules of a plugin. A module may need another one reloaded first, so each round
+        reloads what it can; when a round reloads none, the ones left cannot be reloaded (e.g. their code
+        changed or is gone after reinstalling the plugin): they are dropped from sys.modules, to be imported
+        fresh when used, instead of trying them for ever. Returns the names of the ones dropped.
+        """
+        pending = list(modules)
+        while pending:
+            failed = []
+            for module in pending:
+                try:
+                    importlib.reload(module)
+                except Exception as ex:
+                    failed.append((module, ex))
+            if len(failed) == len(pending):
+                for module, ex in failed:
+                    logger.warning("Could not reload %s (%s): it will be imported again when used",
+                                   module.__name__, ex)
+                    sys.modules.pop(module.__name__, None)
+                return [module.__name__ for module, _ in failed]
+            pending = [module for module, _ in failed]
+        return []
 
     @classmethod
     def __getSubclasses(
