@@ -60,7 +60,8 @@ def test_reloadingAPluginNeverLoopsForEver(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(tmp_path))
     good = importlib.import_module("fakeplugin.good")
     gone = importlib.import_module("fakeplugin.gone")
-    (package / "good.py").write_text("VALUE = 2\n")
+    # Another size: written in the same second, the same size would be read back from its cached .pyc
+    (package / "good.py").write_text("VALUE = 2  # changed\n")
     (package / "gone.py").unlink()
     try:
         assert BaseDomain._reloadModules([gone, good]) == ["fakeplugin.gone"]
