@@ -159,6 +159,32 @@ def test_defineOutputsDeletesPreviousOutputOnReplacement():
     assert prot.replacedOutput is newOutput
 
 
+def test_defineOutputsDeletesNothingForAnOutputStartedAsNone():
+    """Protocols that start an output as None (self.Tomograms = None) have no previous output to delete."""
+    class RecordingMapper:
+        def __init__(self):
+            self.deleted = []
+
+        def delete(self, obj):
+            if obj is None:
+                raise AttributeError("'NoneType' object has no attribute '_objName'")
+            self.deleted.append(obj)
+
+        def insertChild(self, parent, key, child):
+            pass
+
+    mapper = RecordingMapper()
+    prot = ProtOutputTest(mapper=mapper, n=2)
+    prot.setObjId(1)
+    prot.startedAsNone = None
+    newOutput = pwobj.Integer(20)
+
+    prot._defineOutputs(startedAsNone=newOutput)
+
+    assert mapper.deleted == []
+    assert prot.startedAsNone is newOutput
+
+
 def test_findAttributeNameDistinguishesUnpersistedOutputs():
     prot = ProtOutputTest(n=2)
 

@@ -676,7 +676,9 @@ class Protocol(Step):
         for k, v in kwargs.items():
             if hasattr(self, k):
                 oldOutput = getattr(self, k)
-                self._deleteChild(k, oldOutput)
+                # Protocols that start their outputs as None (e.g. self.Tomograms = None) have nothing to delete
+                if oldOutput is not None:
+                    self._deleteChild(k, oldOutput)
             self._insertChild(k, v)
 
         # Store attributes in _output (this does not persist them!)
