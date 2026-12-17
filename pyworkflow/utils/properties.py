@@ -468,6 +468,7 @@ class Icon:
     NEW = SpriteImage(32, 0, 'new.png', bottom=48, right=32)
     PRODUCTION = SpriteImage(32, 32, 'production.png', bottom=48, right=64)
     UPDATED = SpriteImage(16, 0, 'updated.png', bottom=32, right=32)
+    DEPRECATED = SpriteImage(16, 32, 'deprecated.png', bottom=32, right=64)
 
     GROUP = SpriteImage(80, 224, 'class_obj.png')
     FAVORITE = SpriteImage(80, 256, 'bookmark.png')

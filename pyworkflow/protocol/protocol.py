@@ -496,7 +496,7 @@ class Protocol(Step):
 
     # Version where protocol appeared first time
     _stepsCheckSecs = pw.Config.getStepsCheckSeconds()
-    # Protocol develop status: PROD, BETA, NEW
+    # Protocol develop status: PROD, BETA, NEW, UPDATED, DEPRECATED
     _devStatus = pw.PROD
 
     """" Possible Outputs:
@@ -774,6 +774,10 @@ class Protocol(Step):
     @classmethod
     def isUpdated(cls):
         return cls._devStatus == pw.UPDATED
+
+    @classmethod
+    def isDeprecated(cls):
+        return cls._devStatus == pw.DEPRECATED
 
     def getDefinition(self):
         """ Access the protocol definition. """

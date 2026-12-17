@@ -407,6 +407,8 @@ class ProtocolTreeConfig:
                 icon = Icon.NEW
             elif protClass.isUpdated():
                 icon = Icon.UPDATED
+            elif protClass.isDeprecated():
+                icon = Icon.DEPRECATED
         item['icon'] = icon
         return False if protClass is None else not protClass.isDisabled()
 
